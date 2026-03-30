@@ -7,9 +7,9 @@
 Install any MCP server in one command. Runs isolated in a container. Auto-configures Claude Desktop.
 
 ```bash
-oh-my-mcp install github
-oh-my-mcp install postgres
-oh-my-mcp install brave-search
+mcpx install github
+mcpx install postgres
+mcpx install brave-search
 ```
 
 Restart Claude. Done.
@@ -43,7 +43,7 @@ You want to add an MCP server to Claude. So you:
 ## The solution
 
 ```bash
-oh-my-mcp install github
+mcpx install github
 ```
 
 That's the whole thing. It pulls a container, writes your config, and you're done. No Python environments. No npm. No JSON editing. Each server runs fully isolated — one server can't break another.
@@ -70,20 +70,20 @@ Requires Docker or Podman.
 
 ```bash
 # discover servers
-oh-my-mcp search finance
-oh-my-mcp search "web scraping"
+mcpx search finance
+mcpx search "web scraping"
 
 # install (pulls container + updates Claude Desktop config)
-oh-my-mcp install polymarket
+mcpx install polymarket
 
 # uninstall
-oh-my-mcp uninstall polymarket
+mcpx uninstall polymarket
 
 # run without installing (useful for testing)
-oh-my-mcp run filesystem
+mcpx run filesystem
 
 # publish your own MCP server to the registry
-oh-my-mcp publish my-server \
+mcpx publish my-server \
   --image ghcr.io/you/my-server:latest \
   --description "Does something cool" \
   --tags "data,api"
@@ -107,7 +107,7 @@ Browse the full registry at **[oh-my-mcp.dev](https://oh-my-mcp.dev)** (coming s
 
 ## How it works
 
-Every server in the registry has a container image. `install` does exactly three things:
+Every server in the registry has a container image. `mcpx install` does exactly three things:
 
 1. Pulls the image (`docker pull` or `podman pull`)
 2. Writes the entry to `claude_desktop_config.json`
@@ -131,14 +131,14 @@ Every server in the registry has a container image. `install` does exactly three
 Run your own private registry for your team or company:
 
 ```bash
-oh-my-mcp serve --addr :8080 --db ./registry.db
+mcpx serve --addr :8080 --db ./registry.db
 ```
 
 Then point clients at it:
 
 ```bash
-export OH_MY_MCP_REGISTRY=http://your-server:8080
-oh-my-mcp search ...
+export MCPX_REGISTRY=http://your-server:8080
+mcpx search ...
 ```
 
 Single binary, SQLite-backed, no external dependencies.
@@ -152,7 +152,7 @@ Single binary, SQLite-backed, no external dependencies.
 3. Run:
 
 ```bash
-oh-my-mcp publish my-tool \
+mcpx publish my-tool \
   --image ghcr.io/yourname/my-tool:latest \
   --description "What it does" \
   --tags "category,tag"
