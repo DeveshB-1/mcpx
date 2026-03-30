@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mcpx — MCP Server Registry</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0d0d0d; color: #e0e0e0; }
+    header { border-bottom: 1px solid #222; padding: 20px 40px; display: flex; align-items: center; gap: 16px; }
+    header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+    header span { color: #666; font-size: 14px; }
+    .search-bar { padding: 32px 40px 16px; }
+    .search-bar input {
+      width: 100%; max-width: 560px; padding: 12px 16px;
+      background: #1a1a1a; border: 1px solid #333; border-radius: 8px;
+      color: #e0e0e0; font-size: 15px; outline: none;
+    }
+    .search-bar input:focus { border-color: #555; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; padding: 16px 40px 40px; }
+    .card {
+      background: #141414; border: 1px solid #222; border-radius: 10px;
+      padding: 20px; cursor: pointer; transition: border-color 0.15s;
+    }
+    .card:hover { border-color: #444; }
+    .card-name { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+    .card-desc { font-size: 13px; color: #888; margin-bottom: 12px; line-height: 1.5; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; }
+    .card-author { font-size: 12px; color: #555; }
+    .card-stars { font-size: 12px; color: #888; }
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tag { font-size: 11px; background: #1e1e1e; border: 1px solid #2a2a2a; border-radius: 4px; padding: 2px 8px; color: #666; }
+    .install-cmd {
+      font-family: monospace; font-size: 12px; background: #0a0a0a;
+      border: 1px solid #222; border-radius: 6px; padding: 8px 12px;
+      color: #7ec8e3; margin-top: 10px; cursor: pointer;
+    }
+    .empty { padding: 60px 40px; color: #555; font-size: 15px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>mcpx</h1>
+    <span>The MCP server registry</span>
+  </header>
+  <div class="search-bar">
+    <input id="search" type="text" placeholder="Search MCP servers..." autofocus />
+  </div>
+  <div id="grid" class="grid"></div>
+
+  <script>
+    let all = [];
+
+    async function load(q = '') {
+      const url = q ? `/v1/search?q=${encodeURIComponent(q)}` : '/v1/servers';
+      const res = await fetch(url);
+      all = await res.json();
+      render(all);
+    }
+
+    function render(servers) {
+      const grid = document.getElementById('grid');
+      if (!servers || servers.length === 0) {
+        grid.innerHTML = '<div class="empty">No servers found.</div>';
+        return;
+      }
+      grid.innerHTML = servers.map(sv => `
+        <div class="card">
+          <div class="card-name">${sv.name}</div>
+          <div class="card-desc">${sv.description || 'No description.'}</div>
+          <div class="tags">${(sv.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+          <div class="install-cmd" onclick="copy('mcpx install ${sv.name}', this)">
+            $ mcpx install ${sv.name}
+          </div>
+          <div class="card-footer">
+            <span class="card-author">${sv.author || ''}</span>
+            <span class="card-stars">★ ${sv.stars || 0}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function copy(text, el) {
+      navigator.clipboard.writeText(text);
+      const orig = el.textContent;
+      el.textContent = 'Copied!';
+      setTimeout(() => { el.textContent = orig; }, 1200);
+    }
+
+    let timer;
+    document.getElementById('search').addEventListener('input', e => {
+      clearTimeout(timer);
+      timer = setTimeout(() => load(e.target.value), 200);
+    });
+
+    load();
+  </script>
+</body>
+</html>
