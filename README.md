@@ -1,101 +1,173 @@
-# mcpx
+<div align="center">
 
-**The package manager for MCP servers.**
+# oh-my-mcp
 
-Install any MCP server with one command. Runs in an isolated container, auto-configures Claude Desktop.
+**The missing package manager for MCP servers.**
+
+Install any MCP server in one command. Runs isolated in a container. Auto-configures Claude Desktop.
 
 ```bash
-mcpx install github
-mcpx install postgres
-mcpx install brave-search
+oh-my-mcp install github
+oh-my-mcp install postgres
+oh-my-mcp install brave-search
 ```
 
-That's it. Restart Claude Desktop and it works.
+Restart Claude. Done.
+
+<br />
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Go Report Card](https://goreportcard.com/badge/github.com/DeveshB-1/mcpx)](https://goreportcard.com/report/github.com/DeveshB-1/mcpx)
+[![Stars](https://img.shields.io/github/stars/DeveshB-1/mcpx?style=flat)](https://github.com/DeveshB-1/mcpx/stargazers)
+
+</div>
+
+---
+
+## The problem
+
+You want to add an MCP server to Claude. So you:
+
+1. Find a repo on GitHub
+2. Clone it
+3. Figure out if it needs Node, Python, or Deno
+4. Install dependencies
+5. Find where Claude's config file lives
+6. Hand-edit the JSON
+7. Pray you got the path right
+
+**There has to be a better way.**
+
+---
+
+## The solution
+
+```bash
+oh-my-mcp install github
+```
+
+That's the whole thing. It pulls a container, writes your config, and you're done. No Python environments. No npm. No JSON editing. Each server runs fully isolated — one server can't break another.
 
 ---
 
 ## Install
 
 ```bash
-# macOS / Linux
-curl -fsSL https://mcpx.dev/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/DeveshB-1/mcpx/main/install.sh | sh
+```
 
-# or build from source
+Or with Go:
+
+```bash
 go install github.com/DeveshB-1/mcpx/cmd/mcpx@latest
 ```
 
-## Usage
+Requires Docker or Podman.
+
+---
+
+## Commands
 
 ```bash
-# search the registry
-mcpx search finance
+# discover servers
+oh-my-mcp search finance
+oh-my-mcp search "web scraping"
 
-# install a server (pulls container + updates Claude Desktop config)
-mcpx install polymarket
-
-# run a server directly without installing
-mcpx run filesystem
+# install (pulls container + updates Claude Desktop config)
+oh-my-mcp install polymarket
 
 # uninstall
-mcpx uninstall polymarket
+oh-my-mcp uninstall polymarket
 
-# publish your own MCP server
-mcpx publish my-server --image ghcr.io/you/my-mcp-server:latest \
-  --description "Does something useful" \
-  --tags "finance,data"
+# run without installing (useful for testing)
+oh-my-mcp run filesystem
+
+# publish your own MCP server to the registry
+oh-my-mcp publish my-server \
+  --image ghcr.io/you/my-server:latest \
+  --description "Does something cool" \
+  --tags "data,api"
 ```
+
+---
+
+## Available servers
+
+| Name | Description | Author |
+|------|-------------|--------|
+| `github` | GitHub repos, issues, PRs | modelcontextprotocol |
+| `postgres` | Query PostgreSQL databases | modelcontextprotocol |
+| `filesystem` | Read and write local files | modelcontextprotocol |
+| `brave-search` | Web search via Brave | modelcontextprotocol |
+| `polymarket` | Prediction market data | DeveshB-1 |
+
+Browse the full registry at **[oh-my-mcp.dev](https://oh-my-mcp.dev)** (coming soon)
+
+---
 
 ## How it works
 
-Each MCP server in the registry has an associated container image. `mcpx install` does three things:
+Every server in the registry has a container image. `install` does exactly three things:
 
-1. Pulls the container image via Docker or Podman
-2. Adds the server to your Claude Desktop `claude_desktop_config.json`
-3. Prints a reminder to restart Claude Desktop
+1. Pulls the image (`docker pull` or `podman pull`)
+2. Writes the entry to `claude_desktop_config.json`
+3. Tells you to restart Claude
 
-No Python environments, no npm, no version conflicts. Each server runs fully isolated.
-
-## Self-hosting the registry
-
-```bash
-mcpx serve --addr :8080 --db ./mcpx.db
+```json
+{
+  "mcpServers": {
+    "github": {
+      "command": "docker",
+      "args": ["run", "--rm", "-i", "ghcr.io/modelcontextprotocol/server-github:latest"]
+    }
+  }
+}
 ```
 
-The registry is a single Go binary with an embedded SQLite database. Point your clients at it with:
+---
+
+## Self-host the registry
+
+Run your own private registry for your team or company:
 
 ```bash
-export MCPX_REGISTRY=http://your-registry:8080
-mcpx search ...
+oh-my-mcp serve --addr :8080 --db ./registry.db
 ```
 
-## Publishing your MCP server
-
-1. Package your server as a container image and push it to any public registry (ghcr.io, Docker Hub, etc.)
-2. Run `mcpx publish`
+Then point clients at it:
 
 ```bash
-mcpx publish my-tool \
+export OH_MY_MCP_REGISTRY=http://your-server:8080
+oh-my-mcp search ...
+```
+
+Single binary, SQLite-backed, no external dependencies.
+
+---
+
+## Publish your MCP server
+
+1. Package your server as a container image
+2. Push it to any public registry (ghcr.io, Docker Hub, etc.)
+3. Run:
+
+```bash
+oh-my-mcp publish my-tool \
   --image ghcr.io/yourname/my-tool:latest \
-  --description "Short description" \
-  --tags "category,keyword"
+  --description "What it does" \
+  --tags "category,tag"
 ```
 
-## Registry API
-
-The public registry exposes a simple REST API:
-
-```
-GET  /v1/servers          # list all servers
-GET  /v1/servers/:name    # get a server
-GET  /v1/search?q=query   # search
-POST /v1/servers          # publish a server
-POST /v1/servers/:name/star  # star a server
-```
+---
 
 ## Contributing
 
-Issues and PRs welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+PRs welcome — especially new server submissions. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## License
+If this saved you 20 minutes of config editing, consider giving it a star.
 
-MIT
+---
+
+<div align="center">
+Made by <a href="https://github.com/DeveshB-1">DeveshB-1</a> · MIT License
+</div>
